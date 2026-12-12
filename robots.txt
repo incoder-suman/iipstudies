@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /partials/
+Disallow: /tools/
+Disallow: /corporate-training.html
+
+Sitemap: https://iipstudies.in/sitemap.xml

@@ -1,0 +1,101 @@
+/* =============================================================================
+   IIPS — Motion system
+   • Content is only hidden for animation when JS is running (html.js).
+   • Transforms + opacity only (no layout-affecting properties) → no layout shift.
+   • prefers-reduced-motion disables all of it.
+   ========================================================================== */
+
+@keyframes rise      { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes word-up   { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes fade-in   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes drift     { from { transform: translate(0, 0) scale(1); } to { transform: translate(-60px, 40px) scale(1.12); } }
+@keyframes draw      { to { stroke-dashoffset: 0; } }
+@keyframes spin      { to { transform: rotate(360deg); } }
+@keyframes spin-slow { to { transform: rotate(180deg); } }
+@keyframes ping      { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes grow      { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes clip-up   { from { clip-path: inset(100% 0 0 0 round 18px); } to { clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes clip-left { from { clip-path: inset(0 100% 0 0 round 18px); } to { clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes zoom-out  { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes pop-in    { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes nudge-up  { to { transform: translateY(-3px); } }
+@keyframes wa-pulse  { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.55); } 100% { box-shadow: 0 0 0 18px rgba(37,211,102,0); } }
+
+/* Page entrance ---------------------------------------------------------------- */
+.js body { animation: fade-in .5s var(--ease) both; }
+
+/* Hero entrance (home + inner) ------------------------------------------------- */
+.hero__kicker, .page-hero .breadcrumb { animation: rise .8s var(--ease-out) .05s both; }
+.hero__title .w > span { animation: word-up 1s var(--ease-out) both; animation-delay: calc(.15s + var(--i, 0) * .06s); }
+.hero__lead { animation: rise .9s var(--ease-out) .65s both; }
+.hero__actions { animation: rise .9s var(--ease-out) .8s both; }
+.hero__topics { animation: rise .9s var(--ease-out) .95s both; }
+.hero__img--main { animation: clip-up 1.3s var(--ease-out) .2s both; }
+.hero__img--main img { animation: zoom-out 2s var(--ease-out) .2s both; }
+.hero__img--sub { animation: clip-left 1.2s var(--ease-out) .55s both; }
+.hero__block { animation: rise 1.2s var(--ease-out) .7s both; }
+.hero__ring { animation: pop-in 1s var(--ease-out) .9s both; }
+.float-card--path { animation: pop-in .9s var(--ease-out) 1s both; }
+.float-card--loc { animation: pop-in .9s var(--ease-out) 1.2s both; }
+.float-card--path > *, .float-card--loc > * { animation: none; }
+.trust__list { animation: rise 1s var(--ease-out) 1.1s both; }
+
+.page-hero h1 { animation: rise 1s var(--ease-out) .12s both; }
+.page-hero .tag-row { animation: rise .9s var(--ease-out) .05s both; }
+.page-hero__lead { animation: rise .9s var(--ease-out) .3s both; }
+.page-hero .btn-group { animation: rise .9s var(--ease-out) .45s both; }
+.page-hero__photo { animation: clip-up 1.2s var(--ease-out) .2s both; }
+.page-hero__photo img { animation: zoom-out 1.8s var(--ease-out) .2s both; }
+.hero-facts { animation: pop-in .9s var(--ease-out) .8s both; }
+
+/* Idle float for decorative cards (applied to inner wrapper so entrance + float don't clash) */
+.floaty { animation: float 7s ease-in-out infinite; }
+.floaty--slow { animation: float 9s ease-in-out 1s infinite; }
+
+/* Scroll reveals ---------------------------------------------------------------- */
+.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: var(--d, 0s); }
+.js [data-reveal="fade"] { transform: none; }
+.js [data-reveal="left"] { transform: translateX(-36px); }
+.js [data-reveal="right"] { transform: translateX(36px); }
+.js [data-reveal="scale"] { transform: scale(.94); }
+.js [data-reveal].is-revealed { opacity: 1; transform: none; }
+
+/* Image mask reveal — wrapper is clipped, image settles from a slight zoom */
+.js [data-reveal="image"] { opacity: 1; transform: none; clip-path: inset(0 0 100% 0 round 18px); transition: clip-path 1.3s var(--ease-out); transition-delay: var(--d, 0s); }
+.js [data-reveal="image"] img { transform: scale(1.15); transition: transform 1.8s var(--ease-out); transition-delay: var(--d, 0s); }
+.js [data-reveal="image"].is-revealed { clip-path: inset(0 0 0 0 round 18px); }
+.js [data-reveal="image"].is-revealed img { transform: scale(1); }
+
+/* Stagger children: <ul data-reveal-group> each child fades up in sequence */
+.js [data-reveal-group] > * { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+.js [data-reveal-group].is-revealed > * { opacity: 1; transform: none; }
+.js [data-reveal-group].is-revealed > :nth-child(2) { transition-delay: .07s; }
+.js [data-reveal-group].is-revealed > :nth-child(3) { transition-delay: .14s; }
+.js [data-reveal-group].is-revealed > :nth-child(4) { transition-delay: .21s; }
+.js [data-reveal-group].is-revealed > :nth-child(5) { transition-delay: .28s; }
+.js [data-reveal-group].is-revealed > :nth-child(6) { transition-delay: .35s; }
+.js [data-reveal-group].is-revealed > :nth-child(7) { transition-delay: .42s; }
+.js [data-reveal-group].is-revealed > :nth-child(8) { transition-delay: .49s; }
+.js [data-reveal-group].is-revealed > :nth-child(n+9) { transition-delay: .56s; }
+
+/* Eyebrow accent line draws in when its section reveals */
+.js [data-reveal] .eyebrow::before, .js .is-reveal-line .eyebrow::before { transform: scaleX(0); transition: transform .9s var(--ease-out) .25s; }
+.js [data-reveal].is-revealed .eyebrow::before { transform: scaleX(1); }
+
+/* Floating WhatsApp: a few attention pulses after load */
+.float-wa { animation: wa-pulse 2s ease-out 3s 3; }
+
+/* Small screens: no sideways offsets (prevents horizontal overflow) */
+@media (max-width: 1080px) {
+  .js [data-reveal="left"]:not(.is-revealed), .js [data-reveal="right"]:not(.is-revealed) { transform: translateY(28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .js [data-reveal], .js [data-reveal-group] > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .js [data-reveal="image"] img { transform: none !important; }
+  .hero__lines path { stroke-dashoffset: 0; }
+  [data-depth], [data-parallax] { transform: none !important; }
+}
